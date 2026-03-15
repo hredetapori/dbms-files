@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduLearn – My Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand: #1a56db;
+      --brand-dark: #0f3ba8;
+      --brand-light: #e8f0fe;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e0e7ef;
+      --surface: #ffffff;
+      --bg: #f3f6fb;
+      --sidebar-w: 230px;
+      --topbar-h: 62px;
+      --radius: 14px;
+      --font: 'Sora', sans-serif;
+      --mono: 'Space Mono', monospace;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* ── APP LAYOUT ── */
+    .app {
+      display: grid;
+      grid-template-rows: var(--topbar-h) 1fr;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      height: 100vh;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem 0 1.2rem;
+      z-index: 50;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 1.5rem; }
+
+    .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+    .logo-box {
+      width: 30px; height: 30px; background: var(--brand);
+      border-radius: 7px; display: flex; align-items: center; justify-content: center;
+    }
+    .logo-box svg { width: 16px; height: 16px; fill: white; }
+    .logo-name { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--text); }
+
+    .topbar-nav { display: flex; gap: 2px; }
+    .tnav-item {
+      font-size: 13px; padding: 6px 13px; border-radius: 8px; cursor: pointer;
+      color: var(--text-muted); background: none; border: none;
+      font-family: var(--font); font-weight: 400; transition: all 0.15s;
+    }
+    .tnav-item:hover { background: var(--brand-light); color: var(--brand); }
+    .tnav-item.active { background: var(--brand-light); color: var(--brand); font-weight: 500; }
+
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+    .notif-btn {
+      position: relative; width: 36px; height: 36px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .notif-btn svg { width: 16px; height: 16px; color: var(--text-muted); }
+    .notif-dot {
+      position: absolute; top: 6px; right: 7px; width: 7px; height: 7px;
+      background: var(--danger); border-radius: 50%; border: 1.5px solid var(--surface);
+    }
+
+    .user-chip {
+      display: flex; align-items: center; gap: 9px; cursor: pointer;
+      padding: 4px 10px 4px 4px; border-radius: 25px;
+      border: 1px solid var(--border); background: var(--bg); transition: background 0.15s;
+    }
+    .user-chip:hover { background: var(--brand-light); }
+
+    .chip-avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--brand);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: #fff; flex-shrink: 0;
+      overflow: hidden;
+    }
+    .chip-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .chip-name { font-size: 13px; font-weight: 500; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--surface); border-right: 1px solid var(--border);
+      padding: 1.4rem 0.9rem; display: flex; flex-direction: column;
+      gap: 2px; overflow-y: auto;
+    }
+    .sidebar-section {
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--text-muted); padding: 10px 12px 4px; margin-top: 8px;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      border-radius: 9px; font-size: 13px; color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s; text-decoration: none;
+    }
+    .sidebar-item:hover { background: var(--bg); color: var(--text); }
+    .sidebar-item.active { background: var(--brand-light); color: var(--brand); font-weight: 500; }
+    .sidebar-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .sidebar-badge {
+      margin-left: auto; background: var(--brand); color: #fff;
+      font-size: 10px; padding: 2px 7px; border-radius: 10px; font-family: var(--mono);
+    }
+
+    /* ── MAIN ── */
+    .main { padding: 2rem; overflow-y: auto; }
+
+    /* Page header */
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.8rem;
+    }
+    .page-header h2 { font-size: 20px; font-weight: 600; }
+    .page-header p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: #111827; color: #fff; padding: 12px 20px;
+      border-radius: 10px; font-size: 13px; font-weight: 500;
+      display: flex; align-items: center; gap: 10px;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.35s cubic-bezier(.4,0,.2,1);
+      z-index: 200; box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .toast.success svg { color: var(--success); }
+    .toast.error svg { color: var(--danger); }
+
+    /* ── PROFILE LAYOUT ── */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Card base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    /* ── PROFILE CARD (left) ── */
+    .profile-card { text-align: center; }
+
+    .avatar-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .profile-avatar {
+      width: 96px; height: 96px; border-radius: 50%;
+      background: var(--brand);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: 700; color: #fff;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 3px solid var(--brand-light);
+    }
+
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .avatar-upload-btn {
+      position: absolute; bottom: 2px; right: 2px;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--brand); border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .avatar-upload-btn:hover { background: var(--brand-dark); }
+    .avatar-upload-btn svg { width: 13px; height: 13px; color: #fff; }
+    #avatarInput { display: none; }
+
+    .profile-name { font-size: 17px; font-weight: 600; margin-bottom: 3px; }
+    .profile-role {
+      display: inline-block; font-size: 11px; font-family: var(--mono);
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+      background: var(--brand-light); color: var(--brand);
+    }
+    .profile-email { font-size: 13px; color: var(--text-muted); margin-bottom: 1.2rem; }
+
+    .profile-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 0; border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; margin-bottom: 1.3rem;
+    }
+
+    .pstat {
+      padding: 12px 6px; text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .pstat:last-child { border-right: none; }
+    .pstat-val { font-size: 18px; font-weight: 600; color: var(--brand); font-family: var(--mono); }
+    .pstat-lbl { font-size: 10px; color: var(--text-muted); margin-top: 2px; font-family: var(--mono); }
+
+    .profile-bio {
+      font-size: 13px; color: var(--text-muted); line-height: 1.65;
+      text-align: left; padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1rem; }
+    .skill-tag {
+      font-size: 11px; padding: 4px 10px; border-radius: 6px;
+      background: var(--bg); color: var(--text-muted);
+      border: 1px solid var(--border); font-family: var(--mono);
+    }
+
+    /* ── RIGHT COLUMN ── */
+    .right-col { display: flex; flex-direction: column; gap: 18px; }
+
+    /* Section header */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.2rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head h3 { font-size: 15px; font-weight: 600; }
+    .section-head p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Edit / Save / Cancel buttons */
+    .btn-edit {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 16px; border: 1.5px solid var(--border);
+      border-radius: 8px; background: none; font-family: var(--font);
+      font-size: 13px; font-weight: 500; color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-edit:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+    .btn-edit svg { width: 14px; height: 14px; }
+
+    .btn-save {
+      padding: 7px 18px; background: var(--brand); color: #fff;
+      border: none; border-radius: 8px; font-family: var(--font);
+      font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.15s;
+    }
+    .btn-save:hover { background: var(--brand-dark); }
+
+    .btn-cancel {
+      padding: 7px 14px; background: none; color: var(--text-muted);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-family: var(--font); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-cancel:hover { border-color: var(--danger); color: var(--danger); }
+
+    .btn-group { display: flex; gap: 8px; }
+
+    /* Form fields */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid.one { grid-template-columns: 1fr; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 11px; font-weight: 500; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--text-muted);
+    }
+
+    .field-view {
+      font-size: 14px; color: var(--text); padding: 10px 0;
+      border-bottom: 1px solid transparent; min-height: 42px;
+      display: flex; align-items: center;
+    }
+
+    .field input, .field select, .field textarea {
+      padding: 10px 13px; border: 1.5px solid var(--border);
+      border-radius: 9px; font-family: var(--font); font-size: 14px;
+      color: var(--text); background: #fafbfc; outline: none;
+      transition: border-color 0.15s, background 0.15s;
+      width: 100%;
+    }
+    .field textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--brand); background: #fff;
+      box-shadow: 0 0 0 3px rgba(26,86,219,0.07);
+    }
+    .field input:disabled, .field select:disabled, .field textarea:disabled {
+      background: var(--bg); color: var(--text-muted);
+      cursor: not-allowed; border-color: var(--border);
+    }
+
+    /* Password section */
+    .pw-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    .strength-row { display: flex; gap: 5px; margin-top: 5px; }
+    .seg { flex: 1; height: 3px; border-radius: 2px; background: var(--border); transition: background 0.2s; }
+
+    /* Social links */
+    .social-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .social-icon {
+      width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+    .social-row .field { flex: 1; margin: 0; }
+    .social-row .field-view { font-size: 13px; color: var(--brand); }
+
+    /* Danger zone */
+    .danger-card {
+      background: #fff8f8; border: 1px solid #fee2e2;
+      border-radius: var(--radius); padding: 1.3rem;
+    }
+    .danger-card h3 { font-size: 14px; font-weight: 600; color: var(--danger); margin-bottom: 6px; }
+    .danger-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
+
+    .btn-danger {
+      padding: 8px 18px; background: none; color: var(--danger);
+      border: 1.5px solid var(--danger); border-radius: 8px;
+      font-family: var(--font); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    /* Scroll */
+    .main::-webkit-scrollbar { width: 5px; }
+    .main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .sidebar::-webkit-scrollbar { width: 3px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* Modal overlay for confirm dialogs */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; z-index: 300;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 16px; padding: 2rem;
+      width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+    .modal p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    @media (max-width: 1000px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .app { grid-template-columns: 1fr; }
+      .topbar-nav { display: none; }
+      .form-grid, .pw-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="logo" href="dashboard.html">
+        <div class="logo-box">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="logo-name">EDULEARN</div>
+      </a>
+      <nav class="topbar-nav">
+        <a class="tnav-item" href="dashboard.html">Dashboard</a>
+        <button class="tnav-item">My Courses</button>
+        <button class="tnav-item">Explore</button>
+        <button class="tnav-item">Certificates</button>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="user-chip">
+        <div class="chip-avatar" id="chipAvatar">JD</div>
+        <span class="chip-name" id="chipName">Hredeta Batt</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">Main</div>
+    <a class="sidebar-item" href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      My Courses
+      <span class="sidebar-badge">4</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Schedule
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Explore Courses
+    </a>
+    <div class="sidebar-section">Learning</div>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Assignments
+      <span class="sidebar-badge">2</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Quizzes & Exams
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Certificates
+    </a>
+    <div class="sidebar-section">Account</div>
+    <a class="sidebar-item active" href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M21 12h-2M3 12h2M12 21v-2M12 3v2"/></svg>
+      Settings
+    </a>
+    <a class="sidebar-item" href="login.html" style="color:var(--danger); margin-top:auto;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Log Out
+    </a>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h2>My Profile</h2>
+        <p>Manage your personal information and account settings</p>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+
+      <!-- LEFT: Profile Card -->
+      <div>
+        <div class="card profile-card">
+          <div class="avatar-wrap">
+            <div class="profile-avatar" id="profileAvatar">
+              <span id="avatarInitials">JD</span>
+            </div>
+            <div class="avatar-upload-btn" onclick="document.getElementById('avatarInput').click()" title="Change photo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </div>
+            <input type="file" id="avatarInput" accept="image/*"/>
+          </div>
+          <div class="profile-name" id="cardName">Hredeta Bhatt</div>
+          <div class="profile-role" id="cardRole">Student</div>
+          <div class="profile-email" id="cardEmail">hre.doe@example.com</div>
+
+          <div class="profile-stats">
+            <div class="pstat">
+              <div class="pstat-val">4</div>
+              <div class="pstat-lbl">Courses</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val">2</div>
+              <div class="pstat-lbl">Done</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val">87%</div>
+              <div class="pstat-lbl">Avg Score</div>
+            </div>
+          </div>
+
+          <div class="profile-bio" id="cardBio">
+            Passionate learner focused on data science and web development. Always looking to grow and build impactful projects.
+          </div>
+
+          <div class="skill-tags" id="cardSkills">
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">JavaScript</span>
+            <span class="skill-tag">React</span>
+            <span class="skill-tag">Data Analysis</span>
+            <span class="skill-tag">UI/UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Edit Sections -->
+      <div class="right-col">
+
+        <!-- Personal Information -->
+        <div class="card" id="personalCard">
+          <div class="section-head">
+            <div>
+              <h3>Personal Information</h3>
+              <p>Update your name, contact details and bio</p>
+            </div>
+            <div class="btn-group" id="personalBtns">
+              <button class="btn-edit" onclick="enableEdit('personal')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit
+              </button>
+            </div>
+          </div>
+
+          <div class="form-grid" id="personalFields">
+            <div class="field">
+              <label>First Name</label>
+              <div class="field-view" id="view_firstName">Hredeta</div>
+              <input type="text" id="edit_firstName" value="Hredeta" disabled style="display:none"/>
+            </div>
+            <div class="field">
+              <label>Last Name</label>
+              <div class="field-view" id="view_lastName">Doe</div>
+              <input type="text" id="edit_lastName" value="Doe" disabled style="display:none"/>
+            </div>
+            <div class="field">
+              <label>Email Address</label>
+              <div class="field-view" id="view_email">Hredeta.doe@example.com</div>
+              <input type="email" id="edit_email" value="Hredeta.doe@example.com" disabled style="display:none"/>
+            </div>
+            <div class="field">
+              <label>Phone Number</label>
+              <div class="field-view" id="view_phone">+880 1700-000000</div>
+              <input type="tel" id="edit_phone" value="+880 1700-000000" disabled style="display:none"/>
+            </div>
+            <div class="field">
+              <label>Date of Birth</label>
+              <div class="field-view" id="view_dob">January 15, 2000</div>
+              <input type="date" id="edit_dob" value="2000-01-15" disabled style="display:none"/>
+            </div>
+            <div class="field">
+              <label>Gender</label>
+              <div class="field-view" id="view_gender">Male</div>
+              <select id="edit_gender" disabled style="display:none">
+                <option value="Male" selected>Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Location</label>
+              <div class="field-view" id="view_location">Brahmanbaria, Bangladesh</div>
+              <input type="text" id="edit_location" value="Brahmanbaria, Bangladesh" disabled style="display:none"/>
+            </div>
+            <div class="field">
+              <label>Role</label>
+              <div class="field-view" id="view_role">Student</div>
+              <select id="edit_role" disabled style="display:none">
+                <option value="Student" selected>Student</option>
+                <option value="Instructor">Instructor</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <label>Bio</label>
+              <div class="field-view" id="view_bio" style="align-items:flex-start; padding-top:8px; line-height:1.6;">Passionate learner focused on data science and web development. Always looking to grow and build impactful projects.</div>
+              <textarea id="edit_bio" disabled style="display:none">Passionate learner focused on data science and web development. Always looking to grow and build impactful projects.</textarea>
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <label>Skills (comma separated)</label>
+              <div class="field-view" id="view_skills">Python, JavaScript, React, Data Analysis, UI/UX</div>
+              <input type="text" id="edit_skills" value="Python, JavaScript, React, Data Analysis, UI/UX" disabled style="display:none"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Academic Information -->
+        <div class="card" id="academicCard">
+          <div class="section-head">
+            <div>
+              <h3>Academic Information</h3>
+              <p>Your institution and academic background</p>
+            </div>
+            <div class="btn-group" id="academicBtns">
+              <button class="btn-edit" onclick="enableEdit('academic')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit
+              </button>
+            </div>
+          </div>
+          <div class="form-grid" id="academicFields">
+            <div class="field">
+              <label>Institution</label>
+              <div class="field-view" id="view_institution">Brahmanbaria University</div>
+              <input type="text" id="edit_institution" value="Brahmanbaria University" disabled style="display:none"/>
+            </div>
+            <div class="field">
+              <label>Degree</label>
+              <div class="field-view" id="view_degree">BSc Computer Science</div>
+              <input type="text" id="edit_degree" value="BSc Computer Science" disabled style="display:none"/>
+            </div>
+            <div class="field">
+              <label>Year of Study</label>
+              <div class="field-view" id="view_year">3rd Year</div>
+              <select id="edit_year" disabled style="display:none">
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option selected>3rd Year</option>
+                <option>4th Year</option>
+                <option>Graduate</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Student ID</label>
+              <div class="field-view" id="view_studentId">EDU-2023-04521</div>
+              <input type="text" id="edit_studentId" value="EDU-2023-04521" disabled style="display:none"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Social Links -->
+        <div class="card" id="socialCard">
+          <div class="section-head">
+            <div>
+              <h3>Social Links</h3>
+              <p>Connect your online profiles</p>
+            </div>
+            <div class="btn-group" id="socialBtns">
+              <button class="btn-edit" onclick="enableEdit('social')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit
+              </button>
+            </div>
+          </div>
+          <div id="socialFields">
+            <div class="social-row">
+              <div class="social-icon" style="background:#e7f3ff;">🔗</div>
+              <div class="field">
+                <label>LinkedIn</label>
+                <div class="field-view" id="view_linkedin">linkedin.com/in/HredetaBhatt</div>
+                <input type="url" id="edit_linkedin" value="linkedin.com/in/HredetaBhatt" placeholder="linkedin.com/in/..." disabled style="display:none"/>
+              </div>
+            </div>
+            <div class="social-row">
+              <div class="social-icon" style="background:#f3f4f6;">🐙</div>
+              <div class="field">
+                <label>GitHub</label>
+                <div class="field-view" id="view_github">github.com/HredetaBhatt</div>
+                <input type="url" id="edit_github" value="github.com/HredetaBhatt" placeholder="github.com/..." disabled style="display:none"/>
+              </div>
+            </div>
+            <div class="social-row">
+              <div class="social-icon" style="background:#fff7e6;">🌐</div>
+              <div class="field">
+                <label>Personal Website</label>
+                <div class="field-view" id="view_website">HredetaBhatt.dev</div>
+                <input type="url" id="edit_website" value="HredetaBhatt.dev" placeholder="yoursite.com" disabled style="display:none"/>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="card" id="passwordCard">
+          <div class="section-head">
+            <div>
+              <h3>Change Password</h3>
+              <p>Use a strong password to keep your account secure</p>
+            </div>
+            <div class="btn-group" id="passwordBtns">
+              <button class="btn-edit" onclick="enableEdit('password')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Change
+              </button>
+            </div>
+          </div>
+          <div id="passwordFields">
+            <div class="pw-grid">
+              <div class="field">
+                <label>Current Password</label>
+                <div class="field-view">••••••••</div>
+                <input type="password" id="edit_currentPw" placeholder="Current password" disabled style="display:none"/>
+              </div>
+              <div class="field">
+                <label>New Password</label>
+                <div class="field-view" id="view_newPw">••••••••</div>
+                <input type="password" id="edit_newPw" placeholder="New password" oninput="checkPwStrength(this.value)" disabled style="display:none"/>
+                <div class="strength-row" id="pwStrengthBar" style="display:none">
+                  <div class="seg" id="ps1"></div>
+                  <div class="seg" id="ps2"></div>
+                  <div class="seg" id="ps3"></div>
+                  <div class="seg" id="ps4"></div>
+                </div>
+              </div>
+              <div class="field">
+                <label>Confirm New Password</label>
+                <div class="field-view">••••••••</div>
+                <input type="password" id="edit_confirmPw" placeholder="Confirm new password" disabled style="display:none"/>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="danger-card">
+          <h3>Danger Zone</h3>
+          <p>Permanently delete your account and all associated data. This action cannot be undone.</p>
+          <button class="btn-danger" onclick="openModal('deleteModal')">Delete Account</button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <span id="toastMsg">Changes saved successfully!</span>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-bg" id="deleteModal">
+  <div class="modal">
+    <h3>Delete Account?</h3>
+    <p>This will permanently remove your account, all courses, progress, and certificates. There is no way to recover this data.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn-danger" onclick="closeModal('deleteModal'); showToast('Account deletion requested. Our team will contact you.', false)">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ══════════════════════════════════════════
+     USER DATA STORE — saved in localStorage
+  ══════════════════════════════════════════ */
+  const DEFAULTS = {
+    firstName: 'Hredeta', lastName: 'Bhatt',
+    email: 'Hredeta.doe@example.com', phone: '+880 1700-000000',
+    dob: '2000-01-15', gender: 'Male',
+    location: 'Brahmanbaria, Bangladesh', role: 'Student',
+    bio: 'Passionate learner focused on data science and web development. Always looking to grow and build impactful projects.',
+    skills: 'Python, JavaScript, React, Data Analysis, UI/UX',
+    institution: 'Brahmanbaria University', degree: 'BSc Computer Science engineering',
+    year: '3rd Year', studentId: 'EDU-2023-04521',
+    linkedin: 'linkedin.com/in/HredetaBhatt', github: 'github.com/HredetaBhatt',
+    website: 'HredetaBhatt.dev', avatarDataUrl: null
+  };
+
+  let user = JSON.parse(localStorage.getItem('edulearn_user') || 'null') || {...DEFAULTS};
+
+  function saveUser() {
+    localStorage.setItem('edulearn_user', JSON.stringify(user));
+  }
+
+  /* ══════════════════════════════════════════
+     RENDER all view fields from user object
+  ══════════════════════════════════════════ */
+  function renderAll() {
+    const dob = new Date(user.dob + 'T00:00:00');
+    const dobFormatted = dob.toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'});
+
+    set('view_firstName', user.firstName);
+    set('view_lastName', user.lastName);
+    set('view_email', user.email);
+    set('view_phone', user.phone);
+    set('view_dob', dobFormatted);
+    set('view_gender', user.gender);
+    set('view_location', user.location);
+    set('view_role', user.role);
+    set('view_bio', user.bio);
+    set('view_skills', user.skills);
+    set('view_institution', user.institution);
+    set('view_degree', user.degree);
+    set('view_year', user.year);
+    set('view_studentId', user.studentId);
+    set('view_linkedin', user.linkedin);
+    set('view_github', user.github);
+    set('view_website', user.website);
+
+    // Update profile card
+    const fullName = user.firstName + ' ' + user.lastName;
+    document.getElementById('cardName').textContent = fullName;
+    document.getElementById('cardRole').textContent = user.role;
+    document.getElementById('cardEmail').textContent = user.email;
+    document.getElementById('cardBio').textContent = user.bio;
+
+    // Skills tags
+    const skillsArr = user.skills.split(',').map(s => s.trim()).filter(Boolean);
+    document.getElementById('cardSkills').innerHTML = skillsArr.map(s =>
+      `<span class="skill-tag">${s}</span>`).join('');
+
+    // Initials
+    const initials = (user.firstName[0] || '') + (user.lastName[0] || '');
+    document.getElementById('avatarInitials').textContent = initials;
+
+    // Avatar photo
+    const paEl = document.getElementById('profileAvatar');
+    if (user.avatarDataUrl) {
+      paEl.innerHTML = `<img src="${user.avatarDataUrl}" alt="avatar"/>`;
+    } else {
+      paEl.innerHTML = `<span id="avatarInitials">${initials}</span>`;
+    }
+
+    // Topbar chip
+    document.getElementById('chipName').textContent = fullName;
+    const chipAv = document.getElementById('chipAvatar');
+    if (user.avatarDataUrl) {
+      chipAv.innerHTML = `<img src="${user.avatarDataUrl}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>`;
+    } else {
+      chipAv.textContent = initials;
+    }
+  }
+
+  function set(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  renderAll();
+
+  /* ══════════════════════════════════════════
+     EDIT MODE TOGGLE
+  ══════════════════════════════════════════ */
+  const editGroups = {
+    personal: {
+      fields: ['firstName','lastName','email','phone','dob','gender','location','role','bio','skills'],
+      btnsId: 'personalBtns'
+    },
+    academic: {
+      fields: ['institution','degree','year','studentId'],
+      btnsId: 'academicBtns'
+    },
+    social: {
+      fields: ['linkedin','github','website'],
+      btnsId: 'socialBtns'
+    },
+    password: {
+      fields: ['currentPw','newPw','confirmPw'],
+      btnsId: 'passwordBtns',
+      isPassword: true
+    }
+  };
+
+  function enableEdit(group) {
+    const g = editGroups[group];
+
+    g.fields.forEach(f => {
+      const view = document.getElementById('view_' + f);
+      const input = document.getElementById('edit_' + f);
+      if (!input) return;
+      if (view) view.style.display = 'none';
+      input.style.display = '';
+      input.disabled = false;
+    });
+
+    if (group === 'password') {
+      document.getElementById('pwStrengthBar').style.display = 'flex';
+    }
+
+    document.getElementById(g.btnsId).innerHTML = `
+      <button class="btn-cancel" onclick="cancelEdit('${group}')">Cancel</button>
+      <button class="btn-save" onclick="saveEdit('${group}')">Save Changes</button>
+    `;
+  }
+
+  function cancelEdit(group) {
+    const g = editGroups[group];
+
+    g.fields.forEach(f => {
+      const view = document.getElementById('view_' + f);
+      const input = document.getElementById('edit_' + f);
+      if (!input) return;
+
+      // Restore input value to current user data
+      if (user[f] !== undefined) input.value = user[f];
+      input.disabled = true;
+      input.style.display = 'none';
+      if (view) view.style.display = '';
+    });
+
+    if (group === 'password') {
+      document.getElementById('pwStrengthBar').style.display = 'none';
+    }
+
+    document.getElementById(g.btnsId).innerHTML = editBtn(group);
+  }
+
+  function saveEdit(group) {
+    const g = editGroups[group];
+
+    if (group === 'password') {
+      const cur = document.getElementById('edit_currentPw').value;
+      const nw = document.getElementById('edit_newPw').value;
+      const cf = document.getElementById('edit_confirmPw').value;
+      if (!cur) { showToast('Please enter your current password.', false); return; }
+      if (nw.length < 8) { showToast('New password must be at least 8 characters.', false); return; }
+      if (nw !== cf) { showToast('Passwords do not match.', false); return; }
+      // Reset fields
+      ['edit_currentPw','edit_newPw','edit_confirmPw'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      cancelEdit('password');
+      showToast('Password changed successfully!', true);
+      return;
+    }
+
+    // Read values into user object
+    g.fields.forEach(f => {
+      const input = document.getElementById('edit_' + f);
+      if (input) user[f] = input.value.trim();
+    });
+
+    saveUser();
+    renderAll();
+
+    // Re-disable inputs and show views
+    g.fields.forEach(f => {
+      const view = document.getElementById('view_' + f);
+      const input = document.getElementById('edit_' + f);
+      if (!input) return;
+      input.disabled = true;
+      input.style.display = 'none';
+      if (view) view.style.display = '';
+    });
+
+    document.getElementById(g.btnsId).innerHTML = editBtn(group);
+    showToast('Changes saved successfully!', true);
+  }
+
+  function editBtn(group) {
+    const icons = {
+      personal: `<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>`,
+      academic: `<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>`,
+      social:   `<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>`,
+      password: `<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`
+    };
+    const labels = { personal:'Edit', academic:'Edit', social:'Edit', password:'Change' };
+    return `<button class="btn-edit" onclick="enableEdit('${group}')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icons[group]}</svg>
+      ${labels[group]}
+    </button>`;
+  }
+
+  /* ══════════════════════════════════════════
+     AVATAR UPLOAD
+  ══════════════════════════════════════════ */
+  document.getElementById('avatarInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      showToast('Image too large. Max size is 3MB.', false); return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      user.avatarDataUrl = ev.target.result;
+      saveUser();
+      renderAll();
+      showToast('Profile photo updated!', true);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* ══════════════════════════════════════════
+     PASSWORD STRENGTH METER
+  ══════════════════════════════════════════ */
+  function checkPwStrength(val) {
+    let score = 0;
+    if (val.length >= 6) score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const colors = ['#ef4444','#f59e0b','#3b82f6','#10b981'];
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('ps' + i).style.background = i <= score ? colors[score-1] : 'var(--border)';
+    }
+  }
+
+  /* ══════════════════════════════════════════
+     TOAST
+  ══════════════════════════════════════════ */
+  let toastTimer;
+  function showToast(msg, success = true) {
+    const t = document.getElementById('toast');
+    const icon = t.querySelector('svg');
+    document.getElementById('toastMsg').textContent = msg;
+    t.className = 'toast ' + (success ? 'success' : 'error');
+    icon.innerHTML = success
+      ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'
+      : '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  /* ══════════════════════════════════════════
+     MODAL
+  ══════════════════════════════════════════ */
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.querySelectorAll('.modal-bg').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+  });
+</script>
+</body>
+</html>

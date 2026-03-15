@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduLearn – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand: #1a56db;
+      --brand-dark: #0f3ba8;
+      --brand-light: #e8f0fe;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e0e7ef;
+      --surface: #ffffff;
+      --bg: #f3f6fb;
+      --sidebar-w: 230px;
+      --topbar-h: 62px;
+      --radius: 14px;
+      --font: 'Sora', sans-serif;
+      --mono: 'Space Mono', monospace;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* ── LAYOUT ── */
+    .app {
+      display: grid;
+      grid-template-rows: var(--topbar-h) 1fr;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      height: 100vh;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem 0 1.2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 1.5rem; }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+
+    .logo-box {
+      width: 30px; height: 30px;
+      background: var(--brand);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-box svg { width: 16px; height: 16px; fill: white; }
+
+    .logo-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--text);
+    }
+
+    .topbar-nav {
+      display: flex;
+      gap: 2px;
+    }
+
+    .tnav-item {
+      font-size: 13px;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      font-family: var(--font);
+      font-weight: 400;
+      transition: all 0.15s;
+    }
+
+    .tnav-item:hover { background: var(--brand-light); color: var(--brand); }
+    .tnav-item.active { background: var(--brand-light); color: var(--brand); font-weight: 500; }
+
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+    .notif-btn {
+      position: relative;
+      width: 36px; height: 36px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .notif-btn svg { width: 16px; height: 16px; color: var(--text-muted); }
+
+    .notif-dot {
+      position: absolute;
+      top: 6px; right: 7px;
+      width: 7px; height: 7px;
+      background: var(--danger);
+      border-radius: 50%;
+      border: 1.5px solid var(--surface);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      padding: 4px 10px 4px 4px;
+      border-radius: 25px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: background 0.15s;
+    }
+
+    .user-chip:hover { background: var(--brand-light); }
+
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-name { font-size: 13px; font-weight: 500; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.4rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow-y: auto;
+    }
+
+    .sidebar-section {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 10px 12px 4px;
+      margin-top: 8px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .sidebar-item:hover { background: var(--bg); color: var(--text); }
+
+    .sidebar-item.active {
+      background: var(--brand-light);
+      color: var(--brand);
+      font-weight: 500;
+    }
+
+    .sidebar-item svg {
+      width: 15px; height: 15px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-badge {
+      margin-left: auto;
+      background: var(--brand);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-family: var(--mono);
+    }
+
+    /* ── MAIN CONTENT ── */
+    .main {
+      padding: 1.8rem 1.8rem 1.8rem;
+      overflow-y: auto;
+    }
+
+    /* Greeting */
+    .greeting { margin-bottom: 1.5rem; }
+    .greeting h2 { font-size: 20px; font-weight: 600; }
+    .greeting p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 1.6rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+    }
+
+    .stat-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .stat-icon svg { width: 15px; height: 15px; }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: var(--mono);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .stat-change {
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-change.up { color: var(--success); }
+    .stat-change.down { color: var(--danger); }
+    .stat-change.neutral { color: var(--text-muted); }
+
+    /* Main grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 16px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.3rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .section-head h3 { font-size: 14px; font-weight: 600; }
+    .section-head a { font-size: 12px; color: var(--brand); text-decoration: none; cursor: pointer; }
+    .section-head a:hover { text-decoration: underline; }
+
+    /* Course rows */
+    .course-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .course-row:last-child { border-bottom: none; }
+
+    .course-thumb {
+      width: 44px; height: 44px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .course-info { flex: 1; min-width: 0; }
+
+    .course-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .course-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .progress-track {
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 3px;
+      transition: width 0.6s cubic-bezier(.4,0,.2,1);
+    }
+
+    .progress-pct {
+      font-size: 11px;
+      color: var(--brand);
+      font-family: var(--mono);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-width: 30px;
+      text-align: right;
+    }
+
+    /* Right column */
+    .right-col { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Activity */
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .act-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .act-text { font-size: 12px; line-height: 1.55; }
+    .act-time { font-size: 10px; color: var(--text-muted); font-family: var(--mono); margin-top: 2px; }
+
+    /* Upcoming */
+    .upcoming-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .upcoming-item:last-child { border-bottom: none; }
+
+    .date-box {
+      width: 40px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .date-day {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--brand);
+      line-height: 1;
+    }
+
+    .date-mon {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .upcoming-body { flex: 1; }
+    .upcoming-title { font-size: 13px; font-weight: 500; }
+    .upcoming-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-family: var(--mono);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-top: 5px;
+    }
+
+    .tag-blue  { background: var(--brand-light); color: var(--brand); }
+    .tag-amber { background: #fef3c7; color: #92400e; }
+    .tag-green { background: #d1fae5; color: #065f46; }
+    .tag-red   { background: #fee2e2; color: #991b1b; }
+
+    /* Announcements */
+    .announce-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .announce-item:last-child { border-bottom: none; }
+
+    .announce-title { font-size: 13px; font-weight: 500; }
+    .announce-body { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+    .announce-time { font-size: 10px; font-family: var(--mono); color: var(--text-muted); margin-top: 4px; }
+
+    /* Chart placeholder */
+    .chart-area {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-top: 0.8rem;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 90px;
+    }
+
+    .bar-group { display: flex; align-items: flex-end; gap: 3px; flex: 1; }
+    .bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 8px; }
+    .bar-label { font-size: 9px; font-family: var(--mono); color: var(--text-muted); text-align: center; margin-top: 4px; }
+
+    /* Scroll */
+    .main::-webkit-scrollbar { width: 5px; }
+    .main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .sidebar::-webkit-scrollbar { width: 3px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .app { grid-template-columns: 1fr; }
+      .topbar-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="logo" href="#">
+          <div class="logo-box">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="logo-name">EDULEARN</div>
+        </a>
+        <nav class="topbar-nav">
+          <button class="tnav-item active">Dashboard</button>
+          <button class="tnav-item">My Courses</button>
+          <button class="tnav-item">Explore</button>
+          <button class="tnav-item">Certificates</button>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="notif-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="user-chip" onclick="window.location.href='profile.html'" style="cursor:pointer">
+          <div class="avatar" id="chipAvatar" style="overflow:hidden">JD</div>
+          <div class="user-name" id="chipName">John Doe</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">Main</div>
+
+      <a class="sidebar-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Overview
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        My Courses
+        <span class="sidebar-badge">4</span>
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Schedule
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Explore Courses
+      </a>
+
+      <div class="sidebar-section">Learning</div>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Assignments
+        <span class="sidebar-badge">2</span>
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Quizzes & Exams
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Certificates
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </a>
+
+      <div class="sidebar-section">Account</div>
+
+      <a class="sidebar-item" href="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M21 12h-2M3 12h2M12 21v-2M12 3v2"/></svg>
+        Settings
+      </a>
+
+      <a class="sidebar-item" href="login.html" style="margin-top:auto; color: var(--danger);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Log Out
+      </a>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- Greeting -->
+      <div class="greeting">
+        <h2>Good morning, John 👋</h2>
+        <p>You have 2 assignments due this week. Keep up the momentum!</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#e8f0fe;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a56db" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div class="stat-label">Enrolled Courses</div>
+          <div class="stat-val" style="color:var(--brand)">4</div>
+          <div class="stat-change up">↑ +1 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#d1fae5;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-val" style="color:var(--success)">2</div>
+          <div class="stat-change neutral">50% completion rate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fef3c7;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div class="stat-label">Avg. Score</div>
+          <div class="stat-val" style="color:var(--accent)">87%</div>
+          <div class="stat-change up">↑ +5% vs last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#f3f4f6;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-label">Study Hours</div>
+          <div class="stat-val">24h</div>
+          <div class="stat-change down">↓ -2h this week</div>
+        </div>
+      </div>
+
+      <!-- Content grid -->
+      <div class="content-grid">
+
+        <!-- Left: Courses + Weekly Activity -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+
+          <!-- Active Courses -->
+          <div class="section-card">
+            <div class="section-head">
+              <h3>Active Courses</h3>
+              <a href="#">View all →</a>
+            </div>
+
+            <div class="course-row">
+              <div class="course-thumb" style="background:#eff6ff;">📊</div>
+              <div class="course-info">
+                <div class="course-name">Data Science Fundamentals</div>
+                <div class="course-meta">Dr. Sarah Ahmed &nbsp;·&nbsp; 24 modules &nbsp;·&nbsp; 16 hrs left</div>
+                <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+              </div>
+              <div class="progress-pct">68%</div>
+            </div>
+
+            <div class="course-row">
+              <div class="course-thumb" style="background:#f0fdf4;">💻</div>
+              <div class="course-info">
+                <div class="course-name">Full Stack Web Development</div>
+                <div class="course-meta">Prof. Tariq Khan &nbsp;·&nbsp; 36 modules &nbsp;·&nbsp; 28 hrs left</div>
+                <div class="progress-track"><div class="progress-fill" style="width:42%"></div></div>
+              </div>
+              <div class="progress-pct">42%</div>
+            </div>
+
+            <div class="course-row">
+              <div class="course-thumb" style="background:#fefce8;">🤖</div>
+              <div class="course-info">
+                <div class="course-name">Intro to Machine Learning</div>
+                <div class="course-meta">Dr. Wei Liu &nbsp;·&nbsp; 18 modules &nbsp;·&nbsp; 20 hrs left</div>
+                <div class="progress-track"><div class="progress-fill" style="width:15%"></div></div>
+              </div>
+              <div class="progress-pct">15%</div>
+            </div>
+
+            <div class="course-row">
+              <div class="course-thumb" style="background:#fdf4ff;">🎨</div>
+              <div class="course-info">
+                <div class="course-name">UI/UX Design Principles</div>
+                <div class="course-meta">Ms. Rivera &nbsp;·&nbsp; 12 modules &nbsp;·&nbsp; 1 hr left</div>
+                <div class="progress-track"><div class="progress-fill" style="width:90%"></div></div>
+              </div>
+              <div class="progress-pct">90%</div>
+            </div>
+
+          </div>
+
+          <!-- Weekly Study Chart -->
+          <div class="section-card">
+            <div class="section-head"><h3>Weekly Study Activity</h3></div>
+            <div class="chart-area" id="chartArea"></div>
+          </div>
+
+        </div>
+
+        <!-- Right column -->
+        <div class="right-col">
+
+          <!-- Upcoming Deadlines -->
+          <div class="section-card">
+            <div class="section-head"><h3>Upcoming</h3><a href="#">See all →</a></div>
+
+            <div class="upcoming-item">
+              <div class="date-box">
+                <div class="date-day">18</div>
+                <div class="date-mon">Mar</div>
+              </div>
+              <div class="upcoming-body">
+                <div class="upcoming-title">ML Mid-term Exam</div>
+                <div class="upcoming-sub">10:00 AM &nbsp;·&nbsp; 90 mins</div>
+                <span class="tag tag-amber">Exam</span>
+              </div>
+            </div>
+
+            <div class="upcoming-item">
+              <div class="date-box">
+                <div class="date-day">20</div>
+                <div class="date-mon">Mar</div>
+              </div>
+              <div class="upcoming-body">
+                <div class="upcoming-title">Web Dev Assignment</div>
+                <div class="upcoming-sub">Due by 11:59 PM</div>
+                <span class="tag tag-blue">Assignment</span>
+              </div>
+            </div>
+
+            <div class="upcoming-item">
+              <div class="date-box">
+                <div class="date-day">22</div>
+                <div class="date-mon">Mar</div>
+              </div>
+              <div class="upcoming-body">
+                <div class="upcoming-title">Live Session: UI Review</div>
+                <div class="upcoming-sub">3:00 PM &nbsp;·&nbsp; Zoom</div>
+                <span class="tag tag-green">Live</span>
+              </div>
+            </div>
+
+            <div class="upcoming-item">
+              <div class="date-box">
+                <div class="date-day">25</div>
+                <div class="date-mon">Mar</div>
+              </div>
+              <div class="upcoming-body">
+                <div class="upcoming-title">Data Science Quiz 4</div>
+                <div class="upcoming-sub">09:00 AM &nbsp;·&nbsp; 45 mins</div>
+                <span class="tag tag-red">Quiz</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="section-card">
+            <div class="section-head"><h3>Recent Activity</h3></div>
+
+            <div class="activity-item">
+              <div class="act-dot" style="background:var(--brand)"></div>
+              <div>
+                <div class="act-text">Completed Quiz 3 — Data Science</div>
+                <div class="act-time">2 hours ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot" style="background:var(--success)"></div>
+              <div>
+                <div class="act-text">Watched Module 8: React Hooks</div>
+                <div class="act-time">Yesterday, 7:30 PM</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot" style="background:var(--accent)"></div>
+              <div>
+                <div class="act-text">Submitted Assignment: CSS Grid Layout</div>
+                <div class="act-time">2 days ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot" style="background:#a78bfa)"></div>
+              <div>
+                <div class="act-text">Enrolled in Intro to Machine Learning</div>
+                <div class="act-time">3 days ago</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Announcements -->
+          <div class="section-card">
+            <div class="section-head"><h3>Announcements</h3></div>
+            <div class="announce-item">
+              <div class="announce-title">Platform maintenance on March 16</div>
+              <div class="announce-body">Brief downtime expected between 2–4 AM. Schedule your study sessions accordingly.</div>
+              <div class="announce-time">Today</div>
+            </div>
+            <div class="announce-item">
+              <div class="announce-title">New courses added: DevOps & Cloud</div>
+              <div class="announce-body">20 new expert-led courses now available in the catalog.</div>
+              <div class="announce-time">Mar 13</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* ── Build bar chart ── */
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const hours = [1.5, 3.2, 2.8, 4.0, 2.2, 5.5, 3.8];
+    const max = Math.max(...hours);
+    const area = document.getElementById('chartArea');
+    area.innerHTML = '';
+
+    days.forEach((d, i) => {
+      const col = document.createElement('div');
+      col.style.cssText = 'flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;';
+
+      const barH = Math.round((hours[i] / max) * 70);
+      const isToday = i === 6;
+
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.style.cssText = `height:${barH}px; background:${isToday ? 'var(--brand)' : '#c7d4ee'}; width:100%; border-radius:3px 3px 0 0;`;
+
+      const lbl = document.createElement('div');
+      lbl.className = 'bar-label';
+      lbl.textContent = d;
+
+      col.appendChild(bar);
+      col.appendChild(lbl);
+      area.appendChild(col);
+    });
+
+    /* ── Sync user data from profile ── */
+    (function() {
+      const u = JSON.parse(localStorage.getItem('edulearn_user') || 'null');
+      if (!u) return;
+      const name = (u.firstName || 'John') + ' ' + (u.lastName || 'Doe');
+      document.getElementById('chipName').textContent = name;
+      const initials = (u.firstName?.[0] || 'J') + (u.lastName?.[0] || 'D');
+      const chipAv = document.getElementById('chipAvatar');
+      if (u.avatarDataUrl) {
+        chipAv.innerHTML = `<img src="${u.avatarDataUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="avatar"/>`;
+      } else {
+        chipAv.textContent = initials;
+      }
+      // Update greeting
+      const greet = document.querySelector('.greeting h2');
+      if (greet) greet.textContent = `Good morning, ${u.firstName || 'John'} 👋`;
+    })();
+
+    /* ── Topbar nav switching ── */
+    document.querySelectorAll('.tnav-item').forEach(btn => {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tnav-item').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    /* ── Sidebar active switching ── */
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+      item.addEventListener('click', function (e) {
+        if (this.getAttribute('href') === 'login.html') return;
+        e.preventDefault();
+        document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
